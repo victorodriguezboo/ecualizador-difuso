@@ -8,6 +8,7 @@ import base64
 import io
 import json
 from datetime import datetime, time, timedelta
+from zoneinfo import ZoneInfo
 from html import escape
 from pathlib import Path
 
@@ -68,6 +69,14 @@ def html(texto):
 
 def num(x, d=1):
     return f'{x:.{d}f}'.replace('.', ',')
+
+
+def hora_local():
+    """La hora de quien usa la app: la zona del navegador (publicada en internet, el servidor va en UTC)."""
+    try:
+        return datetime.now(ZoneInfo(st.context.timezone or 'Europe/Madrid'))
+    except Exception:
+        return datetime.now(ZoneInfo('Europe/Madrid'))
 
 
 def hora_texto(h):
@@ -207,7 +216,7 @@ with st.container(key='tarjeta_controles'):
                                   step=timedelta(minutes=30), format='HH:mm', label_visibility='collapsed')
             hora = h_elegida.hour + h_elegida.minute / 60
         else:
-            ahora = datetime.now()
+            ahora = hora_local()
             hora = ahora.hour + ahora.minute / 60
             html(f'<p class="nota">Reloj del ordenador: <b>{hora_texto(hora)}</b> ({franja(hora)})</p>')
     with c4:
