@@ -1,0 +1,14 @@
+# motor difuso
+scikit-fuzzy
+numpy
+scipy
+networkx
+matplotlib
+plotly
+# interfaz y audio
+streamlit
+soundfile
+pyloudnorm
+av            # para leer M4A/AAC (grabaciones del móvil); trae su propio decodificador
+# pruebas
+pytest

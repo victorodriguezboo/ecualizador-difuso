@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<style>
+  :root { --verde:#0a84ff; --verde-suave:rgba(10,132,255,.2); --tinta:#f5f5f7; --suave:#98989d; --gris:#636366; --linea:#38383a;
+          --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue","Segoe UI",Roboto,system-ui,sans-serif; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { background:transparent; font-family:var(--sans); -webkit-font-smoothing:antialiased; }
+  .iphone { width:322px; height:672px; margin:4px auto 10px; padding:11px; border-radius:56px; background:#0b0b0c;
+            box-shadow:0 40px 90px -40px rgba(0,0,0,.9), inset 0 0 0 2px #4a4a4f, inset 0 0 0 4px #1c1c1e; }
+  .pantalla { position:relative; height:100%; border-radius:45px; background:#000; overflow:hidden; display:flex; flex-direction:column; }
+  .isla { position:absolute; top:10px; left:50%; width:96px; height:28px; transform:translateX(-50%); border-radius:20px; background:#000; z-index:3; }
+  .estado { display:flex; justify-content:space-between; align-items:center; height:48px; padding:6px 30px 0; font-size:14px; font-weight:600; color:var(--tinta); }
+  .estado .ic { display:flex; gap:5px; align-items:center; }
+  .estado .bat { width:24px; height:11px; border:1.5px solid var(--tinta); border-radius:3px; position:relative; }
+  .estado .bat::after { content:""; position:absolute; inset:1.5px 6px 1.5px 1.5px; background:var(--tinta); border-radius:1px; }
+  .cuerpo { flex:1; padding:6px 16px 16px; display:flex; flex-direction:column; gap:10px; }
+  .cab { display:flex; align-items:center; gap:10px; }
+  .portada { width:46px; height:46px; border-radius:11px; background:linear-gradient(135deg,#ff9f0a,#ff375f 35%,#bf5af2 68%,#0a84ff); display:grid; place-items:center; flex:none; }
+  .portada svg { width:22px; height:22px; }
+  .cab b { display:block; font-size:15px; color:var(--tinta); letter-spacing:-.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:210px; }
+  .cab small { font-size:12.5px; color:var(--suave); }
+  .seg { display:grid; grid-template-columns:1fr 1fr; background:#1c1c1e; border-radius:10px; padding:2px; }
+  .seg button { border:0; background:transparent; font:600 13px var(--sans); color:var(--tinta); padding:7px 0; border-radius:8px; cursor:pointer; }
+  .seg button.on { background:#3a3a3c; box-shadow:0 1px 3px rgba(0,0,0,.4); }
+  .tarj { background:#1c1c1e; border-radius:18px; padding:13px 14px; }
+  .fila { display:flex; justify-content:space-between; align-items:baseline; }
+  .tit { font-size:12px; font-weight:600; color:var(--suave); text-transform:uppercase; letter-spacing:.04em; }
+  .chip { font-size:11.5px; font-weight:700; padding:2px 9px; border-radius:999px; background:var(--verde-suave); color:#64b5ff; }
+  .chip.g { background:#2c2c2e; color:#aeaeb2; }
+  .grande { font-size:44px; font-weight:800; letter-spacing:-.04em; color:var(--tinta); line-height:1.05; margin-top:2px; }
+  .grande span { font-size:22px; font-weight:700; color:var(--suave); margin-left:2px; }
+  .medio { font-size:26px; font-weight:800; letter-spacing:-.03em; color:var(--tinta); }
+  .medio span { font-size:14px; font-weight:700; color:var(--suave); margin-left:2px; }
+  .barra { position:relative; height:8px; border-radius:4px; background:#2c2c2e; margin-top:9px; overflow:hidden; }
+  .barra i { position:absolute; inset:0 auto 0 0; border-radius:4px; background:var(--verde); transition:width .25s linear; }
+  .barra.r i { background:#8e8e93; }
+  .marca-obj { position:absolute; top:-3px; width:2px; height:14px; background:var(--tinta); opacity:.35; transition:left .25s linear; }
+  .sub { font-size:12px; color:var(--suave); margin-top:6px; }
+  canvas { width:100%; height:70px; display:block; }
+  .par { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .par .tarj { padding:11px 12px; }
+  .par .chip { font-size:10.5px; padding:2px 7px; }
+  .barra.g i { background:#bf5af2; }
+  .controles { display:flex; align-items:center; gap:12px; margin-top:auto; }
+  .play { width:52px; height:52px; border-radius:50%; border:0; background:var(--verde); display:grid; place-items:center; cursor:pointer; flex:none; }
+  .play svg { width:20px; height:20px; fill:#fff; }
+  .tiempo { flex:1; }
+  .prog { position:relative; height:6px; border-radius:3px; background:#2c2c2e; cursor:pointer; }
+  .prog i { position:absolute; inset:0 auto 0 0; border-radius:3px; background:var(--tinta); }
+  .t { display:flex; justify-content:space-between; font-size:11.5px; color:var(--suave); margin-top:5px; font-variant-numeric:tabular-nums; }
+  .ley { display:flex; gap:12px; font-size:11px; color:var(--suave); margin-top:4px; }
+  .ley i { display:inline-block; width:12px; height:2px; vertical-align:middle; margin-right:4px; }
+</style></head>
+<body>
+<div class="iphone"><div class="pantalla">
+  <div class="isla"></div>
+  <div class="estado"><span id="hora">9:41</span><span class="ic"><svg width="17" height="11" viewBox="0 0 17 11" fill="#f5f5f7"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg><span class="bat"></span></span></div>
+  <div class="cuerpo">
+    <div class="cab">
+      <div class="portada"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg></div>
+      <div><b id="nombre"></b><small id="ambiente"></small></div>
+    </div>
+    <div class="seg"><button id="bSin">Sin sistema</button><button id="bCon" class="on">Con el sistema</button></div>
+
+    <div class="tarj">
+      <div class="fila"><span class="tit">Volumen</span><span class="chip" id="etVol"></span></div>
+      <div class="grande" id="vol">–<span>%</span></div>
+      <div class="barra"><i id="barVol"></i><span class="marca-obj" id="obj"></span></div>
+      <div class="sub" id="subVol"></div>
+    </div>
+
+    <div class="par">
+      <div class="tarj">
+        <div class="fila"><span class="tit">Ruido</span></div>
+        <div class="medio" id="rui">–<span>dB</span></div>
+        <span class="chip g" id="etRui"></span>
+        <div class="barra r"><i id="barRui"></i></div>
+      </div>
+      <div class="tarj">
+        <div class="fila"><span class="tit">Graves</span></div>
+        <div class="medio" id="gra">–<span>dB</span></div>
+        <span class="chip" id="etGra"></span>
+        <div class="barra g"><i id="barGra"></i></div>
+      </div>
+    </div>
+
+    <div class="tarj" style="padding:10px 12px 8px">
+      <canvas id="graf"></canvas>
+      <div class="ley"><span><i style="background:#0a84ff;height:3px"></i>volumen</span><span><i style="background:#636366"></i>ruido</span><span><i style="border-top:2px dashed #8e8e93;height:0"></i>sin sistema</span></div>
+    </div>
+
+    <div class="controles">
+      <button class="play" id="play" aria-label="Reproducir"><svg viewBox="0 0 24 24" id="icono"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+      <div class="tiempo"><div class="prog" id="prog"><i id="barProg"></i></div><div class="t"><span id="tAct">0:00</span><span id="tTot">0:00</span></div></div>
+    </div>
+  </div>
+</div></div>
+<audio id="aSin" preload="auto" src="__AUDIO_SIN__"></audio>
+<audio id="aCon" preload="auto" src="__AUDIO_CON__"></audio>
+<script>
+const D = __DATOS__;
+const $ = id => document.getElementById(id);
+const aSin = $('aSin'), aCon = $('aCon');
+let modo = 'con', activo = aCon;
+const fmt = s => { s = Math.max(0, s|0); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); };
+$('nombre').textContent = D.nombre; $('ambiente').textContent = D.ambiente; $('tTot').textContent = fmt(D.duracion);
+if (D.hora_txt) { $('hora').textContent = D.hora_txt; } else { const ahora = new Date(); $('hora').textContent = ahora.getHours() + ':' + String(ahora.getMinutes()).padStart(2,'0'); }
+
+function setModo(m) {
+  if (m === modo) return;
+  const t = activo.currentTime, sonando = !activo.paused;
+  activo.pause(); modo = m; activo = m === 'con' ? aCon : aSin;
+  activo.currentTime = t; if (sonando) activo.play();
+  $('bCon').classList.toggle('on', m === 'con'); $('bSin').classList.toggle('on', m === 'sin');
+  pintar();
+}
+$('bSin').onclick = () => setModo('sin'); $('bCon').onclick = () => setModo('con');
+const ICON_PLAY = '<path d="M7 4.5v15l13-7.5z"/>', ICON_PAUSA = '<path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/>';
+$('play').onclick = () => { if (activo.paused) activo.play(); else activo.pause(); };
+[aSin, aCon].forEach(a => { a.onplay = a.onpause = () => $('icono').innerHTML = activo.paused ? ICON_PLAY : ICON_PAUSA; a.onended = () => $('icono').innerHTML = ICON_PLAY; });
+$('prog').onclick = e => { const r = e.currentTarget.getBoundingClientRect(); activo.currentTime = (e.clientX - r.left) / r.width * D.duracion; pintar(); };
+
+const cv = $('graf'), ctx = cv.getContext('2d');
+function grafico(t) {
+  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+  const n = D.vol.length, x = i => (i + .5) / n * W, yV = v => H - 3 - v / 100 * (H - 6), yR = r => H - 3 - (r - 25) / 70 * (H - 6);
+  ctx.lineJoin = 'round';
+  ctx.beginPath(); D.ruido.forEach((r, i) => i ? ctx.lineTo(x(i), yR(r)) : ctx.moveTo(x(i), yR(r)));
+  ctx.strokeStyle = '#636366'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(0, yV(D.fijo)); ctx.lineTo(W, yV(D.fijo));
+  ctx.strokeStyle = '#8e8e93'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.setLineDash([]);
+  ctx.beginPath(); D.vol.forEach((v, i) => i ? ctx.lineTo(x(i), yV(v)) : ctx.moveTo(x(i), yV(v)));
+  ctx.strokeStyle = '#0a84ff'; ctx.lineWidth = 2.5; ctx.stroke();
+  const px = t / D.duracion * W;
+  ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.fillRect(px, 0, W - px, H);
+  ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, H); ctx.strokeStyle = '#f5f5f7'; ctx.lineWidth = 1.5; ctx.stroke();
+}
+
+function pintar() {
+  const t = activo.currentTime || 0, k = Math.min(D.vol.length - 1, Math.floor(t / D.periodo));
+  const v = modo === 'con' ? D.vol[k] : D.fijo, etv = modo === 'con' ? D.et_vol[k] : 'fijo';
+  $('vol').innerHTML = Math.round(v) + '<span>%</span>'; $('barVol').style.width = v + '%'; $('etVol').textContent = etv;
+  $('obj').style.left = D.obj[k] + '%'; $('obj').style.display = modo === 'con' ? 'block' : 'none';
+  $('subVol').textContent = modo === 'con' ? 'Quiere llegar a ' + Math.round(D.obj[k]) + ' % (la rayita)' : 'Se queda donde lo dejaste';
+  $('rui').innerHTML = Math.round(D.ruido[k]) + '<span>dB</span>'; $('etRui').textContent = D.et_ruido[k];
+  $('barRui').style.width = Math.max(0, Math.min(100, (D.ruido[k] - 25) / 70 * 100)) + '%';
+  const g = modo === 'con' ? D.graves[k] : 0;
+  $('gra').innerHTML = (g >= 0 ? '+' : '−') + Math.abs(g).toFixed(1).replace('.', ',') + '<span>dB</span>';
+  $('etGra').textContent = modo === 'con' ? D.et_graves[k] : 'sin tocar';
+  $('barGra').style.width = ((g + 6) / 18 * 100) + '%';
+  $('barProg').style.width = (t / D.duracion * 100) + '%'; $('tAct').textContent = fmt(t);
+  grafico(t);
+}
+(function bucle() { pintar(); requestAnimationFrame(bucle); })();
+</script>
+</body></html>

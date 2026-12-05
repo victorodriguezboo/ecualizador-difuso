@@ -1,0 +1,125 @@
+/* Estilo de la app: modo oscuro con la estética de las keynotes de Apple (fondo gris muy oscuro,
+   tipografía del sistema gruesa, tarjetas redondeadas, botones en pastilla) y el azul de sistema
+   (#0A84FF) como único color, el mismo que la presentación. */
+
+:root {
+  --fondo: #16161a;
+  --hundido: #232328;
+  --tarjeta: #1f1f24;
+  --tinta: #f5f5f7;
+  --texto: #d1d1d6;
+  --suave: #a1a1a6;
+  --gris: #8e8e93;
+  --linea: rgba(255, 255, 255, .09);
+  --verde: #0a84ff;
+  --verde-hover: #0071e3;
+  --verde-suave: rgba(10, 132, 255, .18);
+  --acento-texto: #64b5ff;
+  --sombra: 0 30px 70px -40px rgba(0, 0, 0, .8), 0 0 0 1px rgba(255, 255, 255, .06);
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", "Segoe UI", Roboto, system-ui, sans-serif;
+}
+
+/* ── Base: quitar el aspecto de formulario de Streamlit ── */
+html, body, [data-testid="stApp"], [data-testid="stAppViewContainer"] { background: var(--fondo) !important; }
+[data-testid="stApp"], [data-testid="stApp"] * { font-family: var(--sans); }
+[data-testid="stApp"] [data-testid="stIconMaterial"], [data-testid="stApp"] .material-symbols-rounded { font-family: "Material Symbols Rounded" !important; }
+[data-testid="stHeader"] { background: transparent; height: 0; }
+[data-testid="stToolbar"], [data-testid="stDecoration"], [data-testid="stStatusWidget"], #MainMenu, footer { display: none !important; }
+[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] { display: none; }
+.block-container, [data-testid="stMainBlockContainer"] { max-width: 1120px; padding: 28px 20px 80px !important; }
+p, li, label, [data-testid="stMarkdownContainer"] { color: var(--texto); }
+
+/* ── Cabecera ── */
+.barra { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 36px; }
+.marca { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.02rem; letter-spacing: -.02em; color: var(--tinta); }
+.marca svg { width: 32px; height: 32px; flex: none; filter: drop-shadow(0 4px 14px rgba(191, 90, 242, .35)); }
+.etiqueta { display: inline-flex; align-items: center; min-height: 32px; padding: 0 13px; border-radius: 999px; background: rgba(255, 255, 255, .08); font-size: .82rem; font-weight: 600; color: var(--tinta); }
+
+.titular { color: var(--tinta); font-weight: 800; letter-spacing: -.035em; line-height: 1.04; font-size: clamp(2.3rem, 6.5vw, 4.2rem); margin: 0; }
+.titular span { display: block; }
+.titular .gris, .titulo .gris { color: var(--gris); }
+.entradilla { max-width: 54ch; margin: 16px 0 0; font-size: 1.15rem; color: var(--suave); font-weight: 500; }
+.titulo { color: var(--tinta); font-weight: 800; letter-spacing: -.03em; line-height: 1.08; font-size: clamp(1.6rem, 3.6vw, 2.3rem); margin: 6px 0 4px; }
+.titulo span { display: block; }
+.mini { font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--acento-texto); }
+.nota { font-size: .92rem; color: var(--suave); }
+
+/* ── Tarjetas (los contenedores con borde de Streamlit) ── */
+[data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"]) { }
+div[data-testid="stVerticalBlockBorderWrapper"][data-test-border="true"],
+div.st-key-tarjeta, div[class*="st-key-tarjeta"] {
+  background: var(--tarjeta); border: 0 !important; border-radius: 28px !important; box-shadow: var(--sombra); padding: 22px 22px 18px;
+}
+div[class*="st-key-hundido"] { background: var(--hundido); border-radius: 36px; padding: 26px 22px; }
+
+/* ── Controles ── */
+.stButton > button, .stDownloadButton > button {
+  border-radius: 999px !important; min-height: 46px; padding: 0 22px; font-weight: 700; letter-spacing: -.01em;
+  border: 0 !important; background: rgba(255, 255, 255, .09) !important; color: var(--tinta) !important; transition: transform .15s;
+}
+.stButton > button:active, .stDownloadButton > button:active { transform: scale(.97); }
+.stButton > button[kind="primary"] { background: var(--verde) !important; color: #fff !important; }
+.stButton > button[kind="primary"]:hover { background: var(--verde-hover) !important; }
+.stButton > button[kind="primary"] p { color: #fff !important; }
+[data-baseweb="select"] > div, [data-testid="stFileUploaderDropzone"] { border-radius: 14px !important; border-color: var(--linea) !important; background: #2a2a30 !important; }
+[data-testid="stWidgetLabel"] p { font-weight: 600; color: var(--tinta); font-size: .9rem; }
+[data-testid="stPopover"] button { border-radius: 999px !important; }
+div[role="radiogroup"] { gap: 6px; }
+
+/* Pestañas como control segmentado de iOS */
+[data-testid="stTabs"] [role="tablist"] { gap: 4px; background: var(--hundido); padding: 4px; border-radius: 999px; width: fit-content; border: 0; }
+[data-testid="stTabs"] [role="tab"] { border-radius: 999px; padding: 8px 18px; height: auto; border: 0; }
+[data-testid="stTabs"] [role="tab"] p { font-weight: 600; font-size: .95rem; color: var(--suave); }
+[data-testid="stTabs"] [role="tab"][aria-selected="true"] { background: #3a3a40; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
+[data-testid="stTabs"] [role="tab"][aria-selected="true"] p { color: var(--tinta); }
+[data-baseweb="tab-highlight"], [data-baseweb="tab-border"] { display: none; }
+[data-testid="stTabs"] [role="tabpanel"] { padding-top: 22px; }
+
+/* ── Cifras ── */
+.cifras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.cifra { background: var(--tarjeta); border-radius: 24px; padding: 18px 18px 16px; box-shadow: var(--sombra); }
+.cifra b { display: block; font-size: 2rem; font-weight: 800; letter-spacing: -.035em; color: var(--tinta); line-height: 1.1; }
+.cifra small { display: block; font-size: .82rem; font-weight: 600; color: var(--suave); margin-bottom: 6px; }
+.chip { display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 999px; background: var(--verde-suave); color: var(--acento-texto); font-size: .8rem; font-weight: 700; }
+.chip.gris { background: rgba(255,255,255,.08); color: var(--suave); }
+
+.pasos { margin: 18px 0 0; padding: 0; list-style: none; counter-reset: p; }
+.pasos li { counter-increment: p; position: relative; padding: 0 0 12px 40px; color: var(--texto); font-size: .98rem; }
+.pasos li::before { content: counter(p); position: absolute; left: 0; top: -1px; width: 26px; height: 26px; border-radius: 50%; background: var(--verde); color: #fff; font-size: .8rem; font-weight: 700; display: grid; place-items: center; }
+
+/* ── Reglas activas ── */
+.reglas { width: 100%; border-collapse: separate; border-spacing: 0 6px; }
+.reglas td { background: #2a2a30; padding: 10px 12px; font-size: .95rem; color: var(--texto); }
+.reglas td:first-child { border-radius: 14px 0 0 14px; } .reglas td:last-child { border-radius: 0 14px 14px 0; text-align: right; }
+.reglas em { font-style: normal; font-weight: 700; color: var(--tinta); }
+.barra-fuerza { display: inline-block; width: 70px; height: 6px; border-radius: 3px; background: var(--hundido); vertical-align: middle; margin-right: 8px; position: relative; overflow: hidden; }
+.barra-fuerza i { position: absolute; inset: 0 auto 0 0; background: var(--verde); border-radius: 3px; }
+.resultado { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.resultado > b { font-size: 2.2rem; font-weight: 800; letter-spacing: -.035em; color: var(--acento-texto); }
+
+[data-testid="stDataFrame"] { border-radius: 18px; overflow: hidden; }
+[data-testid="stSlider"] [role="slider"] { background: var(--verde) !important; box-shadow: none !important; }
+
+/* Ajustes finos sobre los estilos de Streamlit */
+h1.titular { padding: 0 !important; }
+.entradilla { margin-top: 18px !important; }
+[data-testid="stTabs"] [role="tab"]::after, [data-testid="stTabs"] [role="tab"]::before,
+[data-testid="stTabs"] [role="tablist"]::after, [data-testid="stTabs"] [role="tablist"]::before { display: none !important; content: none !important; }
+[data-testid="stTabs"] [role="tab"] { border-bottom: 0 !important; box-shadow: none; }
+[data-testid="stTabs"] [role="tab"][aria-selected="true"] { box-shadow: 0 1px 4px rgba(0,0,0,.4) !important; }
+[data-testid="stMarkdownContainer"] table.reglas, [data-testid="stMarkdownContainer"] table.reglas td { border: 0 !important; }
+[data-testid="stMarkdownContainer"] table.reglas tr { background: transparent !important; }
+[data-testid="stTabs"] .react-aria-SelectionIndicator { display: none !important; }
+
+/* Titular con el degradado de la presentación */
+.titular .degradado { background: linear-gradient(90deg, #ff9f0a, #ff375f 35%, #bf5af2 65%, #0a84ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* Prueba rápida: ejemplos de un toque */
+.rapida { display: flex; align-items: center; gap: 10px; margin: 26px 0 10px; }
+div[class*="st-key-rapida"] .stButton > button { min-height: 38px; font-size: .9rem; background: var(--hundido) !important; box-shadow: inset 0 0 0 1px var(--linea); }
+div[class*="st-key-rapida"] .stButton > button:hover { box-shadow: inset 0 0 0 1px var(--verde); }
+/* Las mismas condiciones a tres horas */
+.horas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.hora { background: var(--tarjeta); border-radius: 20px; padding: 14px 16px; box-shadow: var(--sombra); }
+.hora small { display: block; font-size: .8rem; font-weight: 600; color: var(--suave); }
+.hora b { display: block; font-size: 1.6rem; font-weight: 800; letter-spacing: -.03em; color: var(--tinta); }
+.hora.actual { box-shadow: inset 0 0 0 2px var(--verde), var(--sombra); }

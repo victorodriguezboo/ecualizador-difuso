@@ -1,0 +1,20 @@
+Ficheros de ejemplo
+===================
+
+Música y voz (tomadas del repositorio de ejemplos de la librería librosa, github.com/librosa/data):
+- musica_pop_VibeAce.ogg      "Vibe Ace", Kevin MacLeod. Licencia CC BY 3.0 (Free Music Archive).
+- musica_clasica_Brahms.ogg   "Danza húngara n.º 5", J. Brahms, US Army Strings. Dominio público (Musopen).
+- podcast_voz.ogg             Tres lecturas de LibriSpeech (Heather Barnett, Garth Comira y Anders
+                              Lankford, LibriVox). Licencia CC BY 4.0. Unidas por nosotros con pausas.
+- pelicula_simulada.ogg       Montaje nuestro: lecturas de LibriSpeech muy flojas alternadas con la
+                              danza de Brahms muy fuerte, para tener un audio con dinámica alta (LRA ~21 LU).
+
+Ruido (generados por nosotros con Python; no son grabaciones reales):
+- ruido_paseo_calle.ogg       60 s: interior (42 dB) -> calle con coches (unos 70 dB) y un claxon a los
+                              25 s (unos 88 dB) -> interior.
+- ruido_cafeteria.ogg         45 s: murmullo de muchas voces superpuestas y golpes de platos (unos 72 dB).
+
+Los ruidos están hechos con el convenio del programa: 0 LUFS = 100 dB SPL (desfase de calibración 100).
+Con una grabación propia del móvil hay que ajustar el desfase (ver README).
+
+LRA medido (comprobado con ffmpeg -af ebur128): pop 4,2 LU · Brahms 8,7 · pódcast 5,1 · película 20,9.
