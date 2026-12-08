@@ -84,11 +84,10 @@ def test_graves_a_cero_no_cambian_nada():
     assert np.array_equal(audio.aplicar_graves(x, FS, [0.0] * 10, 0.5), x)
 
 
-def test_controlador_con_hora_usa_la_version_final():
+def test_controlador_version_final_y_prototipo():
     musica = (tono(12, -18), FS)
-    dia = controlador.procesar(musica, 'fijo', nivel_fijo_db=70, hora=18, mezclas=False)
-    madrugada = controlador.procesar(musica, 'fijo', nivel_fijo_db=70, hora=3, mezclas=False)
-    sin_hora = controlador.procesar(musica, 'fijo', nivel_fijo_db=70, mezclas=False)
-    assert dia.registro[-1]['volumen'] > madrugada.registro[-1]['volumen'] + 20   # 75 % frente al mínimo audible (45 %)
-    assert dia.registro[-1]['graves'] > 8                       # calle de día: realce fuerte
-    assert sin_hora.registro[-1]['graves'] == 0.0               # el prototipo no toca los graves
+    final = controlador.procesar(musica, 'fijo', nivel_fijo_db=70, mezclas=False)
+    proto = controlador.procesar(musica, 'fijo', nivel_fijo_db=70, mezclas=False, final=False)
+    assert final.registro[-1]['volumen'] == proto.registro[-1]['volumen']   # mismo volumen en la calle (75 %)
+    assert final.registro[-1]['graves'] > 8                     # calle: realce fuerte
+    assert proto.registro[-1]['graves'] == 0.0                  # el prototipo no toca los graves

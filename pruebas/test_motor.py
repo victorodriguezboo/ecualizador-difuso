@@ -5,7 +5,7 @@ import pytest
 from modelo.motor_difuso import (BucleControl, explicar_objetivo, explicar_seguimiento, inferir,
                                  seguimiento, sistema)
 
-PROTO, N_REGLAS = sistema(con_hora=False)
+PROTO, N_REGLAS = sistema(final=False)
 
 # Los 8 casos del prototipo (apartado 5 de la memoria): (ruido dB, LRA LU, volumen esperado %)
 CASOS = [
@@ -23,7 +23,7 @@ CASOS = [
 def test_numero_de_reglas():
     assert N_REGLAS == 12
     assert seguimiento()[1] == 15
-    assert sistema(con_hora=True)[1] == 48
+    assert sistema()[1] == 16
 
 
 @pytest.mark.parametrize('ruido, lra, esperado', CASOS)
@@ -72,7 +72,7 @@ def test_error_cero_mantiene():
 
 def test_al_entrar_en_la_calle_sube_en_pocos_segundos():
     """De casa (40 dB) a la calle (70 dB): en 1 s ya va por la mitad y en 4 s pasa del 70 %."""
-    bucle = BucleControl(con_hora=False, volumen_inicial=25)
+    bucle = BucleControl(final=False, volumen_inicial=25)
     for _ in range(20):
         bucle.paso(40, 5)
     vol = [bucle.paso(70, 5)['volumen'] for _ in range(12)]
@@ -81,7 +81,7 @@ def test_al_entrar_en_la_calle_sube_en_pocos_segundos():
 
 
 def test_bucle_llega_al_objetivo_sin_saltos():
-    bucle = BucleControl(con_hora=False, volumen_inicial=25)
+    bucle = BucleControl(final=False, volumen_inicial=25)
     pasos = [bucle.paso(90, 5) for _ in range(60)]                 # metro durante 30 s
     assert pasos[-1]['volumen'] == pytest.approx(pasos[-1]['objetivo'], abs=1.0)
     assert max(abs(p['cambio']) for p in pasos) <= 15.0            # nunca salta más de 15 puntos
@@ -90,44 +90,54 @@ def test_bucle_llega_al_objetivo_sin_saltos():
 
 def test_un_pico_suelto_no_dispara_el_volumen():
     """Un claxon de 1 s en una calle de 70 dB sube el volumen bastante menos que 90 dB fijos."""
-    bucle = BucleControl(con_hora=False, volumen_inicial=75)
+    bucle = BucleControl(final=False, volumen_inicial=75)
     ruidos = [70] * 20 + [90] * 2 + [70] * 20
     maximo = max(bucle.paso(r, 5)['volumen'] for r in ruidos)
     assert maximo < inferir(PROTO, 90, 5)['volumen'] - 5
 
 
-def test_explicacion_con_hora_coincide_con_skfuzzy():
-    final, _ = sistema(con_hora=True)
+def test_explicacion_final_coincide_con_skfuzzy():
+    final, _ = sistema()
     for ruido in (35, 58, 71, 88):
         for lra in (4, 12, 20):
-            for hora in (3, 7, 12, 19, 21.5, 23.5):
-                ex = explicar_objetivo(ruido, lra, hora)
-                o = inferir(final, ruido, lra, hora)
-                assert ex['centroide'] == pytest.approx(o['volumen'], abs=0.01)
-                assert ex['centroide_graves'] == pytest.approx(o['graves'], abs=0.01)
+            ex = explicar_objetivo(ruido, lra)
+            o = inferir(final, ruido, lra)
+            assert ex['centroide'] == pytest.approx(o['volumen'], abs=0.01)
+            assert ex['centroide_graves'] == pytest.approx(o['graves'], abs=0.01)
+
+
+def test_caso_a_mano_graves():
+    """76 dB: ruidoso 0,75 y muy ruidoso 0,25 -> realce fuerte, +9,0 dB."""
+    assert explicar_objetivo(76, 8)['centroide_graves'] == pytest.approx(9.0, abs=0.1)
+
+
+def test_mas_ruido_mas_graves():
+    final, _ = sistema()
+    graves = [inferir(final, r, 6)['graves'] for r in range(30, 95, 5)]
+    assert all(b >= a - 0.2 for a, b in zip(graves, graves[1:]))   # (entre 70 y 90 dB se queda en unos +9 dB)
+    assert graves[0] == pytest.approx(0, abs=0.05) and graves[-1] > 8
 
 
 def test_minimo_audible_el_ruido_no_tapa_la_musica():
-    """Versión final: a cualquier hora y con cualquier ruido, la música queda 3 dB por encima del ruido
+    """Versión final: con cualquier ruido, la música queda 3 dB por encima del ruido
     (o el volumen al 100 % si ni así se puede)."""
     from modelo.audio import NIVEL_AL_100_DB, RANGO_DB
     from modelo.motor_difuso import MARGEN_AUDIBLE_DB, volumen_minimo
-    for hora in (12, 23, 3):
+    for lra in (5, 20):
         for ruido in range(30, 96, 5):
-            bucle = BucleControl(con_hora=True)
+            bucle = BucleControl()
             for _ in range(60):
-                p = bucle.paso(ruido, 5, hora)
+                p = bucle.paso(ruido, lra)
             musica = NIVEL_AL_100_DB + RANGO_DB * (p['objetivo'] / 100 - 1)
             assert p['objetivo'] >= p['objetivo_difuso']
             assert musica >= ruido + MARGEN_AUDIBLE_DB - 1e-6 or p['objetivo'] == 100
             assert abs(p['volumen'] - p['objetivo']) < 3
     assert volumen_minimo(70) == pytest.approx(45.0) and volumen_minimo(40) == 0.0
+    assert volumen_minimo(90) == pytest.approx(95.0)
 
 
-def test_bucle_rapido_coincide_con_skfuzzy():
-    """La comparación entre horas usa el cálculo en NumPy: tiene que dar lo mismo que el bucle con skfuzzy."""
-    from modelo.motor_difuso import escenario_calle, simular, volumenes_rapidos
-    _, ruido = escenario_calle()
-    for hora in (12, 23, 3):
-        con_skfuzzy = [f['volumen'] for f in simular(ruido, 8, hora)]
-        assert np.allclose(volumenes_rapidos(ruido, 8, hora), con_skfuzzy, atol=0.01)
+def test_en_el_metro_manda_el_minimo_audible():
+    """A 90 dB el centroide no pasa de 91,7 %: el mínimo audible sube el objetivo a 95 %."""
+    ex = explicar_objetivo(90, 5)
+    assert ex['centroide'] == pytest.approx(91.7, abs=0.1)
+    assert ex['objetivo'] == pytest.approx(95.0, abs=0.1)

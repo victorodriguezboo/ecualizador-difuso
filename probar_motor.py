@@ -2,10 +2,10 @@
 Uso:  python probar_motor.py   (desde la carpeta codigo)
 Genera además simulacion.png con la evolución del volumen en el tiempo.
 """
-from modelo.motor_difuso import sistema, inferir, grado, MF, seguimiento, simular, escenario_calle
+from modelo.motor_difuso import sistema, inferir, grado, MF, seguimiento, simular, escenario_calle, volumen_minimo
 
 # 1) Controlador de objetivo del prototipo: ruido + dinámica -> volumen objetivo (12 reglas)
-proto, n = sistema(con_hora=False)
+proto, n = sistema(final=False)
 print(f"CONTROLADOR DE OBJETIVO, PROTOTIPO ({n} reglas)")
 casos = [
     ("Biblioteca, pódcast", 40, 5), ("Casa tranquila, película", 38, 18),
@@ -27,20 +27,21 @@ seg, n = seguimiento()
 seg.input['error'] = 15; seg.input['derivada'] = -8; seg.compute()
 print(f"  paso de seguimiento (error 15, derivada -8 %/s) -> cambio {seg.output['cambio']:+.1f} puntos ({n} reglas)")
 
-# 3) Controlador de objetivo de la versión final: + hora y graves (48 reglas)
-final, n = sistema(con_hora=True)
+# 3) Controlador de objetivo de la versión final: + graves (16 reglas) y mínimo audible
+final, n = sistema()
 print(f"\nCONTROLADOR DE OBJETIVO, VERSIÓN FINAL ({n} reglas)")
-for nombre, ruido, lra, hora in [
-    ("Calle, pódcast, 18:00", 70, 5, 18), ("Calle, pódcast, 23:00", 70, 5, 23),
-    ("Calle, pódcast, 03:00", 70, 5, 3), ("Metro, pódcast, 03:00", 90, 5, 3),
-    ("Biblioteca, película, 03:00", 40, 18, 3), ("Caso a mano, 12:00", 76, 8, 12),
+for nombre, ruido, lra in [
+    ("Biblioteca, película", 40, 18), ("Conversación cerca, pop", 60, 6),
+    ("Calle, pódcast", 70, 5), ("Caso a mano", 76, 8), ("Metro, pódcast", 90, 5),
 ]:
-    o = inferir(final, ruido, lra, hora)
-    print(f"  {nombre:30s} ->  objetivo {o['volumen']:5.1f} %   graves {o['graves']:+5.1f} dB")
+    o = inferir(final, ruido, lra)
+    obj = max(o['volumen'], volumen_minimo(ruido))
+    print(f"  {nombre:26s} ->  motor {o['volumen']:5.1f} %   mínimo audible {volumen_minimo(ruido):5.1f} %   "
+          f"objetivo {obj:5.1f} %   graves {o['graves']:+5.1f} dB")
 
 # 4) Bucle de control: casa -> calle con claxon -> casa (60 s, un paso cada 0,5 s)
 t, ruido = escenario_calle()
-res = simular(ruido, dinamica=6, hora=18)
+res = simular(ruido, dinamica=6)
 print("\nBUCLE DE CONTROL (cada 2 s)")
 print("   t (s)  ruido  suavizado  objetivo  volumen  cambio")
 for r in res[::4]:

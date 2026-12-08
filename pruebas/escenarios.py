@@ -1,6 +1,6 @@
 """Los 15 escenarios de validación de la versión final (tarea T8 de la planificación).
 
-Cada escenario pone el sistema completo (audio + ruido + hora -> bucle -> volumen y graves) en una
+Cada escenario pone el sistema completo (audio + ruido -> bucle -> volumen y graves) en una
 situación concreta, dice antes qué esperamos y comprueba lo que sale. Se ejecutan con pytest
 (pruebas/test_escenarios.py) y con  python -m pruebas.escenarios  se imprime la tabla de la memoria.
 """
@@ -34,12 +34,12 @@ def estable(res, desde=20.0):
     return float(v.mean()), float(g.mean())
 
 
-def fijo(musica, db, hora):
-    return controlador.procesar(ejemplo(musica), 'fijo', nivel_fijo_db=db, hora=hora, mezclas=False)
+def fijo(musica, db):
+    return controlador.procesar(ejemplo(musica), 'fijo', nivel_fijo_db=db, mezclas=False)
 
 
 def lineal(ruido):
-    """Control lineal de referencia: 25 % a 40 dB y 92 % a 90 dB, sin mirar ni el audio ni la hora."""
+    """Control lineal de referencia: 25 % a 40 dB y 92 % a 90 dB, sin mirar el audio."""
     return float(np.clip(25 + (ruido - 40) * (91.7 - 25) / 50, 0, 100))
 
 
@@ -60,65 +60,62 @@ def v_g(v, g):
 
 # ---------------------------------------------------------------- escenarios estáticos
 def e1():
-    v, g = estable(fijo(PODCAST, 40, 12))
-    return 'Pódcast en casa tranquila (40 dB), 12:00', 'bajo, graves sin tocar', v_g(v, g), 20 <= v <= 30 and abs(g) < 1.5
+    v, g = estable(fijo(PODCAST, 40))
+    return 'Pódcast en casa tranquila (40 dB)', 'bajo, graves sin tocar', v_g(v, g), 20 <= v <= 30 and abs(g) < 1.5
 
 
 def e2():
-    v, g = estable(fijo(POP, 70, 18))
-    return 'Pop en una calle concurrida (70 dB), 18:00', 'alto y realce fuerte', v_g(v, g), 70 <= v <= 80 and g >= 8
+    v, g = estable(fijo(POP, 70))
+    return 'Pop en una calle concurrida (70 dB)', 'alto y realce fuerte', v_g(v, g), 70 <= v <= 80 and g >= 8
 
 
 def e3():
-    v, g = estable(fijo(POP, 70, 23))
-    v_dia, _ = estable(fijo(POP, 70, 18))
-    return ('Pop en la calle, 23:00', 'más bajo que de día, pero la música por encima del ruido; realce suave',
-            f'{v_g(v, g)} (música a {num(musica_db(v), 0)} dB)',
-            v <= v_dia - 20 and musica_db(v) >= 70 + 3 - 0.5 and 1 <= g <= 7)   # realce suave: 1 a 7 dB
+    v, g = estable(fijo(POP, 60))
+    return 'Pop con una conversación cerca (60 dB)', 'medio y realce suave', v_g(v, g), 50 <= v <= 65 and 3 <= g <= 7
 
 
 def e4():
-    v, g = estable(fijo(POP, 70, 3))
-    return ('Pop en la calle, 03:00', 'lo justo para oír la música por encima del ruido; sin realce',
-            f'{v_g(v, g)} (música a {num(musica_db(v), 0)} dB)',
-            abs(v - volumen_minimo(70)) < 1 and abs(g) < 1)
+    v_noche, _ = estable(fijo(POP, 50))
+    v_dia, _ = estable(fijo(POP, 70))
+    return ('La misma calle de noche, más tranquila (50 dB), frente a de día (70 dB)',
+            'con menos ruido, el volumen baja solo', f'{num(v_noche)} % frente a {num(v_dia)} %', v_noche <= v_dia - 15)
 
 
 def e5():
-    v, g = estable(fijo(PODCAST, 90, 3))
-    return ('Pódcast en el metro (90 dB), 03:00', 'aunque sea de madrugada, sube lo necesario para oírse',
+    v, g = estable(fijo(PODCAST, 90))
+    return ('Pódcast en el metro (90 dB)', 'el mínimo audible sube el volumen: la voz se oye por encima del ruido',
             f'{v_g(v, g)} (música a {num(musica_db(v), 0)} dB)', musica_db(v) >= 90 + 3 - 0.5)
 
 
 def e6():
-    v, g = estable(fijo(PELICULA, 40, 3))
-    return 'Película en una biblioteca (40 dB), 03:00', 'muy bajo y recorte de graves', v_g(v, g), v <= 15 and g <= -2
+    v, g = estable(fijo(PODCAST, 30))
+    return 'Pódcast en silencio total (30 dB)', 'bajo y sin realce de graves', v_g(v, g), v <= 30 and abs(g) < 1
 
 
 def e7():
-    v_pel, _ = estable(fijo(PELICULA, 40, 12))
-    v_pod, _ = estable(fijo(PODCAST, 40, 12))
-    return ('Película (21 LU) frente a pódcast (5 LU) en casa, 12:00', 'la película, más alta por su dinámica',
+    v_pel, _ = estable(fijo(PELICULA, 40))
+    v_pod, _ = estable(fijo(PODCAST, 40))
+    return ('Película (21 LU) frente a pódcast (5 LU) en casa (40 dB)', 'la película, más alta por su dinámica',
             f'{num(v_pel)} % frente a {num(v_pod)} %', v_pel >= v_pod + 15)
 
 
 def e8():
-    res = controlador.procesar(ejemplo(PELICULA), 'grabacion', ejemplo('ruido_cafeteria.ogg'), hora=18, mezclas=False)
+    res = controlador.procesar(ejemplo(PELICULA), 'grabacion', ejemplo('ruido_cafeteria.ogg'), mezclas=False)
     v, g = estable(res)
-    return 'Película en una cafetería llena (grabación, ~72 dB), 18:00', 'muy alto y realce fuerte', v_g(v, g), v >= 85 and g >= 8
+    return 'Película en una cafetería llena (grabación, ~72 dB)', 'muy alto y realce fuerte', v_g(v, g), v >= 85 and g >= 8
 
 
 def e9():
-    dia = estable(controlador.procesar(ejemplo(BRAHMS), 'grabacion', ejemplo('ruido_cafeteria.ogg'), hora=18, mezclas=False))
-    noche = estable(controlador.procesar(ejemplo(BRAHMS), 'grabacion', ejemplo('ruido_cafeteria.ogg'), hora=23, mezclas=False))
-    return ('Música clásica en la cafetería, 18:00 frente a 23:00', 'de noche, más bajo y con menos graves',
-            f'{num(dia[0])} % → {num(noche[0])} %', noche[0] < dia[0] - 20 and noche[1] < dia[1])
+    cafe = estable(controlador.procesar(ejemplo(BRAHMS), 'grabacion', ejemplo('ruido_cafeteria.ogg'), mezclas=False))
+    casa = estable(fijo(BRAHMS, 40))
+    return ('Música clásica en casa (40 dB) frente a en la cafetería', 'en la cafetería, más alta y con más graves',
+            f'{v_g(*casa)} → {v_g(*cafe)}', cafe[0] > casa[0] + 20 and cafe[1] > casa[1] + 5)
 
 
 # ---------------------------------------------------------------- escenarios del bucle (casa -> calle con claxon -> casa)
 @lru_cache(maxsize=None)
 def paseo():
-    res = controlador.procesar(ejemplo(POP), 'escenario', hora=18, mezclas=False)
+    res = controlador.procesar(ejemplo(POP), 'escenario', mezclas=False)
     k = res.duracion / 60                                   # el escenario se estira a lo que dure el audio
     reg = res.registro
     t = np.array([f['t'] for f in reg])
@@ -171,12 +168,12 @@ def e14():
 
 
 def e15():
-    v_mad, _ = estable(fijo(POP, 60, 3))
-    v_pel, _ = estable(fijo(PELICULA, 40, 12))
-    return ('Comparación con un control lineal (solo ruido)', 'el difuso tiene en cuenta la hora y la dinámica',
-            f'calle tranquila (60 dB) a las 03:00: {num(v_mad)} % frente a {num(lineal(60))} %; película en casa: '
-            f'{num(v_pel)} % frente a {num(lineal(40))} %',
-            v_mad < lineal(60) - 20 and v_pel > lineal(40) + 15)
+    v_pel, _ = estable(fijo(PELICULA, 40))
+    v_metro, _ = estable(fijo(PODCAST, 90))
+    return ('Comparación con un control lineal (solo ruido)', 'el difuso tiene en cuenta la dinámica y que el ruido no tape la música',
+            f'película en casa: {num(v_pel)} % frente a {num(lineal(40))} %; metro: música a {num(musica_db(v_metro), 0)} dB '
+            f'frente a {num(musica_db(lineal(90)), 0)} dB (ruido a 90 dB)',
+            v_pel > lineal(40) + 15 and musica_db(v_metro) >= 93 - 0.5 > musica_db(lineal(90)))
 
 
 ESCENARIOS = [e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13, e14, e15]

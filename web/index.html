@@ -4,21 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ecualizador difuso · El volumen, solo.</title>
-<meta name="description" content="Ecualizador difuso: una app que ajusta sola el volumen y los graves según el ruido del ambiente, lo que estás escuchando y la hora del día. Lógica difusa (Mamdani) dentro de un bucle de control. Proyecto de RAIN, Universidade de Vigo.">
+<meta name="description" content="Ecualizador difuso: una app que ajusta sola el volumen y los graves según el ruido del ambiente y lo que estás escuchando. Lógica difusa (Mamdani) dentro de un bucle de control. Proyecto de RAIN, Universidade de Vigo.">
 <link rel="canonical" href="https://ecualizador-difuso.pages.dev/">
 <meta name="theme-color" content="#16161a">
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Ecualizador difuso · El volumen, solo.">
-<meta property="og:description" content="Ajusta solo el volumen y los graves según el ruido, el contenido y la hora. Lógica difusa en un bucle de control.">
+<meta property="og:description" content="Ajusta solo el volumen y los graves según el ruido y lo que escuchas. Lógica difusa en un bucle de control.">
 <meta property="og:url" content="https://ecualizador-difuso.pages.dev/">
 <meta property="og:image" content="https://ecualizador-difuso.pages.dev/img/apple-touch-icon.png">
 <meta property="og:locale" content="es_ES">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Ecualizador difuso",
  "applicationCategory":"MultimediaApplication","operatingSystem":"Web",
- "description":"Ajusta solo el volumen y los graves de lo que escuchas según el ruido del ambiente, la dinámica del audio y la hora del día, con lógica difusa dentro de un bucle de control.",
+ "description":"Ajusta solo el volumen y los graves de lo que escuchas según el ruido del ambiente y la dinámica del audio, con lógica difusa dentro de un bucle de control.",
  "url":"https://ecualizador-difuso.pages.dev/","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},
  "author":[{"@type":"Person","name":"Víctor Rodríguez Boo"},{"@type":"Person","name":"Gabriel Vázquez Hermida"}]}
 </script>
@@ -108,7 +108,7 @@
 <header class="hero centro"><div class="wrap">
   <img class="icono aparece" src="img/icono.png" alt="Icono del Ecualizador difuso">
   <h1 class="aparece">El volumen, <span class="degradado">solo.</span></h1>
-  <p class="sub aparece">Se adapta al ruido, a lo que escuchas y a la hora del día.</p>
+  <p class="sub aparece">Se adapta al ruido y a lo que escuchas.</p>
   <div class="acciones aparece">
     <a class="btn azul" href="https://ecualizador-difuso.streamlit.app" target="_blank" rel="noopener">Probar la app</a>
     <a class="btn fino" href="#dentro">Cómo funciona ›</a>
@@ -121,9 +121,9 @@
   <div class="trio">
     <div class="tarjeta aparece"><p class="dato" style="color:#0a84ff">70 dB</p><h3>Sales a la calle.</h3><p>Y la música desaparece entre el tráfico.</p></div>
     <div class="tarjeta aparece"><p class="dato" style="color:#ff9f0a">21 LU de dinámica</p><h3>Ves una película.</h3><p>Susurros que no se oyen. Explosiones que sobran.</p></div>
-    <div class="tarjeta aparece"><p class="dato" style="color:#bf5af2">03:00</p><h3>Es de madrugada.</h3><p>Y el volumen sigue como a mediodía.</p></div>
+    <div class="tarjeta aparece"><p class="dato" style="color:#bf5af2">35 dB</p><h3>Vuelves a casa.</h3><p>Todo en silencio. Y la música sigue al volumen de la calle.</p></div>
   </div>
-  <p class="lead aparece" style="margin-top:56px">No son tres controles. <b style="color:var(--fg)">Es uno.</b> Y decide solo.</p>
+  <p class="lead aparece" style="margin-top:56px">Tres veces a tocar el volumen. <b style="color:var(--fg)">O ninguna:</b> que decida solo.</p>
 </div></section>
 
 <section id="funciones"><div class="wrap">
@@ -139,11 +139,11 @@
 
 <section><div class="wrap">
   <div class="bloque inv">
-    <div class="figura aparece"><div class="panel"><img src="img/hora.webp" width="1950" height="750" alt="El volumen en la misma calle a las 12:00 y a las 23:00: de noche es más bajo"></div></div>
+    <div class="figura aparece"><div class="panel"><img src="img/contenido.webp" width="1950" height="750" alt="El volumen de una película y de un pódcast en el mismo paseo: la película va siempre más alta"></div></div>
     <div class="texto aparece">
-      <p class="ojo" style="color:#bf5af2">Sabe qué hora es</p>
-      <h2>De noche, más bajo.</h2>
-      <p class="lead">La misma calle: 53 % a mediodía, 34 % a las once y 26 % a las tres. Pero nunca tan bajo que el ruido tape la música: siempre queda al menos 3 dB por encima.</p>
+      <p class="ojo" style="color:#ff9f0a">Sabe lo que escuchas</p>
+      <h2>Una película no es un pódcast.</h2>
+      <p class="lead">Mide la dinámica del audio: una película, con susurros y explosiones, necesita más volumen que una voz para que se oiga todo. En el mismo paseo, 72 % frente a 52 % de media. Y nunca tan bajo que el ruido tape la música.</p>
     </div>
   </div>
 </div></section>
@@ -151,11 +151,11 @@
 <section id="dentro" class="centro"><div class="wrap">
   <p class="ojo aparece">Por dentro</p>
   <h2 class="aparece">Lógica difusa.<br><span class="gris">Cada medio segundo.</span></h2>
-  <p class="lead aparece">«Mucho ruido» no tiene una frontera clara: 76 dB es un poco ruidoso y un poco muy ruidoso a la vez. Por eso el sistema razona con conjuntos difusos y 48 reglas que se leen como frases.</p>
+  <p class="lead aparece">«Mucho ruido» no tiene una frontera clara: 76 dB es un poco ruidoso y un poco muy ruidoso a la vez. Por eso el sistema razona con conjuntos difusos y reglas que se leen como frases.</p>
   <div class="panel aparece" style="margin-top:48px"><img src="img/ruido.webp" width="1800" height="690" alt="Funciones de pertenencia del ruido: a 76 dB, ruidoso con grado 0,75 y muy ruidoso con 0,25"></div>
   <div class="pasos">
     <div class="paso aparece"><b>Mide</b><span>y suaviza el ruido</span></div>
-    <div class="paso aparece"><b>Objetivo</b><span>48 reglas Mamdani + mínimo audible</span></div>
+    <div class="paso aparece"><b>Objetivo</b><span>16 reglas Mamdani + mínimo audible</span></div>
     <div class="paso aparece"><b>Error</b><span>y su derivada</span></div>
     <div class="paso aparece"><b>Seguimiento</b><span>15 reglas: cuánto cambiar</span></div>
     <div class="paso aparece"><b>Aplica</b><span>y vuelve a empezar</span></div>
@@ -163,15 +163,15 @@
   <div class="panel aparece" style="margin-top:20px"><img src="img/bucle.webp" width="1950" height="750" alt="Casa, calle con claxon y vuelta a casa: el volumen sube rápido hacia el objetivo, apenas reacciona al claxon y baja despacio"></div>
   <div class="numeros">
     <div class="numero aparece"><b>3,8 s</b><span>para alcanzarte al salir a la calle</span></div>
-    <div class="numero aparece"><b class="degradado">48</b><span>reglas difusas de volumen y graves</span></div>
-    <div class="numero aparece"><b>47</b><span>pruebas automáticas y 15 escenarios</span></div>
+    <div class="numero aparece"><b class="degradado">31</b><span>reglas difusas: 16 de objetivo y 15 de seguimiento</span></div>
+    <div class="numero aparece"><b>49</b><span>pruebas automáticas y 15 escenarios</span></div>
   </div>
 </div></section>
 
 <section class="final centro"><div class="wrap">
   <img class="icono aparece" src="img/icono.png" alt="">
   <h2 class="aparece">Pruébalo.</h2>
-  <p class="lead aparece">Elige una canción, un ambiente y una hora, y compara con y sin el sistema mientras suena.</p>
+  <p class="lead aparece">Elige una canción y un ambiente, y compara con y sin el sistema mientras suena.</p>
   <div class="acciones aparece">
     <a class="btn azul" href="https://ecualizador-difuso.streamlit.app" target="_blank" rel="noopener">Probar la app</a>
     <a class="btn fino" href="https://github.com/victorodriguezboo/ecualizador-difuso" target="_blank" rel="noopener">Ver el código ›</a>

@@ -26,18 +26,18 @@ g.add_argument('--escenario', action='store_true', help='casa -> calle con claxo
 g.add_argument('--fijo', type=float, metavar='DB', help='ruido fijo en dB')
 p.add_argument('--desfase', type=float, default=audio.DESFASE_DB, help='calibración: dB SPL = nivel + desfase')
 p.add_argument('--volumen-inicial', type=float, default=25.0)
-p.add_argument('--hora', type=float, default=None,
-               help='hora del día (0-24, 18.5 = 18:30): activa la versión final con graves. Sin ella, el prototipo')
+p.add_argument('--prototipo', action='store_true',
+               help='usa el prototipo (12 reglas, solo volumen) en lugar de la versión final')
 p.add_argument('--salida', default='salida')
 a = p.parse_args()
 
 musica = audio.cargar(a.audio)
 if a.ruido:
-    res = controlador.procesar(musica, 'grabacion', audio.cargar(a.ruido), a.desfase, volumen_inicial=a.volumen_inicial, hora=a.hora)
+    res = controlador.procesar(musica, 'grabacion', audio.cargar(a.ruido), a.desfase, volumen_inicial=a.volumen_inicial, final=not a.prototipo)
 elif a.fijo is not None:
-    res = controlador.procesar(musica, 'fijo', nivel_fijo_db=a.fijo, volumen_inicial=a.volumen_inicial, hora=a.hora)
+    res = controlador.procesar(musica, 'fijo', nivel_fijo_db=a.fijo, volumen_inicial=a.volumen_inicial, final=not a.prototipo)
 else:
-    res = controlador.procesar(musica, 'escenario', volumen_inicial=a.volumen_inicial, hora=a.hora)
+    res = controlador.procesar(musica, 'escenario', volumen_inicial=a.volumen_inicial, final=not a.prototipo)
 
 print(f'Audio: {a.audio}  ({res.duracion:.1f} s)   LRA = {res.lra:.1f} LU   {len(res.registro)} pasos de 0,5 s')
 print('\n   t (s)  ruido  suavizado  objetivo  error  derivada  cambio  volumen  graves')

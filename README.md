@@ -2,7 +2,7 @@
 
 RAIN · Víctor Rodríguez Boo y Gabriel Vázquez Hermida · curso 2026/27
 
-El sistema ajusta el volumen y los graves de lo que escuchas según el ruido del ambiente, la dinámica del propio audio y la hora del día. Usa lógica difusa (Mamdani) dentro de un bucle de control que se repite cada 0,5 s.
+El sistema ajusta el volumen y los graves de lo que escuchas según el ruido del ambiente y la dinámica del propio audio. Usa lógica difusa (Mamdani) dentro de un bucle de control que se repite cada 0,5 s.
 
 ## Pruébala online
 
@@ -17,15 +17,15 @@ Desde esta carpeta (`codigo`), con Python 3.10 o superior:
 pip install -r requirements.txt
 
 streamlit run app.py          # la interfaz: se abre en el navegador
-python -m pytest              # las pruebas (45, entre ellas los 15 escenarios de validación)
+python -m pytest              # las pruebas (49, entre ellas los 15 escenarios de validación)
 python -m pruebas.escenarios  # la tabla de los 15 escenarios
 python probar_motor.py        # los números de la memoria y la simulación de 60 s
-python procesar_audio.py ejemplos/musica_pop_VibeAce.ogg --ruido ejemplos/ruido_paseo_calle.ogg --hora 18
+python procesar_audio.py ejemplos/musica_pop_VibeAce.ogg --ruido ejemplos/ruido_paseo_calle.ogg
 ```
 
 En el Mac también se puede abrir con doble clic en `Abrir_app.command`. La primera vez instala las librerías y tarda unos minutos.
 
-`procesar_audio.py` hace lo mismo que la interfaz desde la terminal y guarda los resultados en `salida/`. Sin `--hora` funciona como el prototipo: 12 reglas y solo volumen.
+`procesar_audio.py` hace lo mismo que la interfaz desde la terminal y guarda los resultados en `salida/`. Con `--prototipo` funciona como el prototipo: 12 reglas y solo volumen.
 
 ## Cómo se usa la interfaz
 
@@ -35,14 +35,13 @@ En el Mac también se puede abrir con doble clic en `Abrir_app.command`. La prim
    - **Micrófono:** grabas 10–20 s del ruido de donde estés con el micrófono del ordenador.
    - **Escenario:** casa (40 dB) → calle (70 dB) con un claxon (90 dB) → casa.
    - **Nivel fijo:** el mismo ruido todo el rato.
-3. **Hora:** la del reloj del ordenador o una elegida a mano. De noche el volumen sube un nivel menos y de madrugada dos, pero nunca por debajo del mínimo audible: la música siempre queda al menos 3 dB por encima del ruido.
-4. **Volumen inicial:** el volumen al empezar, que también es el de «sin sistema».
+3. **Volumen inicial:** el volumen al empezar, que también es el de «sin sistema».
 
 Al pulsar **Procesar** salen cuatro pestañas:
 
 - **Escuchar:** un móvil con el audio mezclado con el ruido. Mientras suena se puede cambiar entre «Sin sistema» y «Con el sistema», y se ven el volumen, los graves y el ruido de cada momento.
 - **Evolución:** el ruido medido y suavizado, el volumen objetivo frente al aplicado y los graves.
-- **Por dentro:** el cálculo completo de un paso del bucle. Incluye la fuzzificación del ruido, la dinámica y la hora, las reglas activas con su fuerza, la agregación, el centroide del volumen y de los graves, y el paso de seguimiento con el error y la derivada.
+- **Por dentro:** el cálculo completo de un paso del bucle. Incluye la fuzzificación del ruido y la dinámica, las reglas activas con su fuerza, la agregación, el centroide del volumen y de los graves, y el paso de seguimiento con el error y la derivada.
 - **Registro:** una fila por paso del bucle, descargable en CSV, y el audio ajustado.
 
 ### Calibración
@@ -55,7 +54,7 @@ Un micrófono no sabe cuántos dB reales hay. En «Calibración», mueve el desf
 app.py                  Vista: interfaz en Streamlit. Solo recoge entradas y enseña resultados.
 vista/                  Estilo de la vista: CSS, el reproductor del móvil (HTML) y las gráficas (Plotly).
 controlador.py          Controlador: recorre el audio en pasos de 0,5 s, llama al motor y guarda el registro.
-modelo/motor_difuso.py  Modelo, motor difuso: controlador de objetivo (48 reglas: volumen y graves),
+modelo/motor_difuso.py  Modelo, motor difuso: controlador de objetivo (16 reglas: volumen y graves),
                         controlador de seguimiento (15 reglas), el bucle y la explicación de un instante.
 modelo/audio.py         Modelo, audio: cargar, LRA (EBU Tech 3342), nivel de ruido por paso, calibración,
                         volumen y graves (filtro a 150 Hz) aplicados poco a poco, y mezcla para escuchar.
@@ -68,7 +67,7 @@ ejemplos/               Audios y ruidos de ejemplo (créditos en ejemplos/CREDIT
 ## Qué hace en cada paso del bucle (cada 0,5 s)
 
 1. Mide el ruido de ese medio segundo y lo suaviza con una media exponencial: α = 0,5 si el ruido sube y 0,3 si baja.
-2. **Controlador de objetivo:** ruido suavizado + LRA + hora → volumen objetivo y realce de graves. Con hora, el objetivo no baja del **mínimo audible**: el volumen con el que la música suena 3 dB por encima del ruido (con 95 dB al 100 % y 40 dB de rango, en una calle de 70 dB es un 45 %).
+2. **Controlador de objetivo:** ruido suavizado + LRA → volumen objetivo (12 reglas) y realce de graves (4 reglas). El objetivo no baja del **mínimo audible**: el volumen con el que la música suena 3 dB por encima del ruido (con 95 dB al 100 % y 40 dB de rango, en un metro de 90 dB es un 95 %, más de lo que da el centroide).
 3. Error = objetivo − volumen actual. Derivada = (error − error anterior) / 0,5 s.
 4. **Controlador de seguimiento:** error + derivada → cuánto cambiar el volumen. Sube más deprisa de lo que baja: si falta mucho y la distancia no se cierra, hasta unos 13 puntos por paso; cerca del objetivo, de 2 en 2.
 5. Aplica el cambio. Ese volumen es el volumen actual del paso siguiente (realimentación). Los graves se aplican directamente.

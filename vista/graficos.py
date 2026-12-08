@@ -11,7 +11,7 @@ from modelo.motor_difuso import MF, UNIV, curva
 
 VERDE, VERDE_RELLENO = '#0A84FF', 'rgba(10,132,255,.25)'
 TINTA, SUAVE, GRIS, GRIS_CLARO, REJILLA = '#F5F5F7', '#A1A1A6', '#8E8E93', '#55555B', 'rgba(255,255,255,.08)'
-NOMBRE = {'dia': 'día'}
+NOMBRE = {}
 FUENTE = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Roboto, sans-serif'
 
 
@@ -36,11 +36,8 @@ def evolucion_ruido(t, medido, suavizado):
     return _base(fig, 250, 'Ruido (dB)', [min(30, np.min(medido) - 3), max(95, np.max(medido) + 3)])
 
 
-def evolucion_volumen(t, objetivo, aplicado, fijo, minimo=None, mediodia=None):
+def evolucion_volumen(t, objetivo, aplicado, fijo, minimo=None):
     fig = go.Figure()
-    if mediodia is not None:
-        fig.add_scatter(x=t, y=mediodia, name='el mismo caso a las 12:00', line=dict(color=GRIS_CLARO, width=2),
-                        hovertemplate='%{y:.1f} %')
     if minimo is not None:
         fig.add_scatter(x=t, y=minimo, name='mínimo para oírse', line=dict(color='#FF9F0A', width=1.5),
                         hovertemplate='%{y:.1f} %')
@@ -63,8 +60,6 @@ def pertenencia(var, x, grados, alto=230):
         fig.add_scatter(x=u, y=y, mode='lines', name=et, showlegend=False, hoverinfo='skip',
                         line=dict(color=VERDE if activa else GRIS_CLARO, width=2.2 if activa else 1.5))
         cima = float(np.mean(u[y >= y.max() - 1e-9]))
-        if var == 'hora' and et == 'madrugada':
-            cima = 3.0                                   # la madrugada da la vuelta (22-24 h y 0-8 h)
         fig.add_annotation(x=cima, y=1.1 if i % 2 == 0 else 1.24, text=NOMBRE.get(et, et), showarrow=False,
                            font=dict(size=11, color=TINTA if activa else GRIS))
     fig.add_vline(x=x, line=dict(color=TINTA, width=1.5))

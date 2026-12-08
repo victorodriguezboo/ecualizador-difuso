@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from modelo import audio
-from modelo.motor_difuso import BucleControl, escenario_calle, volumenes_rapidos
+from modelo.motor_difuso import BucleControl, escenario_calle
 
 PERIODO = 0.5          # s entre dos pasos del bucle
 
@@ -26,9 +26,7 @@ class Resultado:
     mezcla_sin: np.ndarray = field(default=None)     # audio a volumen fijo + ruido
     mezcla_con: np.ndarray = field(default=None)     # audio ajustado + ruido
     volumen_fijo: float = 25.0
-    hora: float = None                               # None = prototipo (sin hora ni graves)
-    volumen_mediodia: list = None                    # el mismo caso a las 12:00, para ver el efecto de la hora
-    horas: list = None                               # (hora, texto, volumen medio) a las 12:00, 23:00 y 03:00
+    final: bool = True                               # False = prototipo (solo volumen, sin graves ni mínimo)
 
     @property
     def duracion(self):
@@ -52,42 +50,38 @@ def serie_de_ruido(modo, n_pasos, grabacion=None, desfase_db=audio.DESFASE_DB, n
     return np.full(n_pasos, float(nivel_fijo_db))
 
 
-def ejecutar_bucle(ruidos, lra, volumen_inicial=25.0, hora=None):
+def ejecutar_bucle(ruidos, lra, volumen_inicial=25.0, final=True):
     """El bucle de control: un paso del motor difuso por cada medida de ruido.
 
-    Con `hora` (en horas, 0-24) se usa la versión final: 48 reglas, volumen y graves. Sin hora,
-    el prototipo: 12 reglas (tabla de día) y solo volumen.
+    Versión final: 16 reglas (12 de volumen y 4 de graves) y mínimo audible. Con final=False,
+    el prototipo: 12 reglas y solo volumen.
     """
-    bucle = BucleControl(con_hora=hora is not None, periodo=PERIODO, volumen_inicial=volumen_inicial)
+    bucle = BucleControl(final=final, periodo=PERIODO, volumen_inicial=volumen_inicial)
     registro = []
     for k, ruido in enumerate(ruidos):
-        paso = bucle.paso(float(ruido), lra, hora)
+        paso = bucle.paso(float(ruido), lra)
         if paso['graves'] is None:
-            paso['graves'] = 0.0                      # sin hora no se tocan los graves
+            paso['graves'] = 0.0                      # el prototipo no toca los graves
         registro.append({'t': k * PERIODO, 'ruido': float(ruido), **paso})
     return registro
 
 
 def procesar(musica, modo='escenario', grabacion=None, desfase_db=audio.DESFASE_DB,
-             nivel_fijo_db=60.0, volumen_inicial=25.0, mezclas=True, hora=None):
+             nivel_fijo_db=60.0, volumen_inicial=25.0, mezclas=True, final=True):
     """Procesa un audio completo. `musica` y `grabacion` son (señal, fs) de audio.cargar().
 
-    `hora` (0-24, admite decimales: 18.5 = 18:30) activa la versión final con graves.
+    final=False usa el prototipo (solo volumen) en lugar de la versión final (volumen, graves y mínimo audible).
     """
     señal, fs = musica
     lra = audio.calcular_lra(señal, fs)
     n_pasos = max(1, int(np.ceil(len(señal) / fs / PERIODO)))
 
     ruidos = serie_de_ruido(modo, n_pasos, grabacion, desfase_db, nivel_fijo_db)
-    registro = ejecutar_bucle(ruidos, lra, volumen_inicial, hora)
+    registro = ejecutar_bucle(ruidos, lra, volumen_inicial, final)
     volumenes = [fila['volumen'] for fila in registro]
     graves = [fila['graves'] for fila in registro]
     ajustado = audio.aplicar_evolucion(audio.aplicar_graves(señal, fs, graves, PERIODO), fs, volumenes, PERIODO)
-    res = Resultado(fs, lra, registro, señal, ajustado, volumen_fijo=volumen_inicial, hora=hora)
-    if hora is not None:   # el mismo ruido a otras horas: así se ve cuánto cambia el volumen por la hora
-        otras = {h: volumenes_rapidos(ruidos, lra, h, PERIODO, volumen_inicial=volumen_inicial) for h in (12.0, 23.0, 3.0)}
-        res.volumen_mediodia = otras[12.0]
-        res.horas = [(h, t, float(np.mean(otras[h]))) for h, t in ((12.0, '12:00'), (23.0, '23:00'), (3.0, '03:00'))]
+    res = Resultado(fs, lra, registro, señal, ajustado, volumen_fijo=volumen_inicial, final=final)
 
     if mezclas:   # para escuchar cómo sonaría en ese ambiente, sin y con el sistema
         canales = señal.shape[1]
