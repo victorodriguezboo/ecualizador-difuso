@@ -75,10 +75,11 @@ def e3():
 
 
 def e4():
-    v_noche, _ = estable(fijo(POP, 50))
-    v_dia, _ = estable(fijo(POP, 70))
-    return ('La misma calle de noche, más tranquila (50 dB), frente a de día (70 dB)',
-            'con menos ruido, el volumen baja solo', f'{num(v_noche)} % frente a {num(v_dia)} %', v_noche <= v_dia - 15)
+    v_tranquila, _ = estable(fijo(POP, 50))
+    v_concurrida, _ = estable(fijo(POP, 70))
+    return ('Una calle tranquila (50 dB) frente a una calle concurrida (70 dB)',
+            'con menos ruido, el volumen baja solo', f'{num(v_tranquila)} % frente a {num(v_concurrida)} %',
+            v_tranquila <= v_concurrida - 15)
 
 
 def e5():

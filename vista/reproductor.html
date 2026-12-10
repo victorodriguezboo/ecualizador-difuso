@@ -54,7 +54,7 @@
 <body>
 <div class="iphone"><div class="pantalla">
   <div class="isla"></div>
-  <div class="estado"><span id="hora">9:41</span><span class="ic"><svg width="17" height="11" viewBox="0 0 17 11" fill="#f5f5f7"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg><span class="bat"></span></span></div>
+  <div class="estado"><span id="reloj">9:41</span><span class="ic"><svg width="17" height="11" viewBox="0 0 17 11" fill="#f5f5f7"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg><span class="bat"></span></span></div>
   <div class="cuerpo">
     <div class="cab">
       <div class="portada"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg></div>
@@ -104,7 +104,6 @@ const aSin = $('aSin'), aCon = $('aCon');
 let modo = 'con', activo = aCon;
 const fmt = s => { s = Math.max(0, s|0); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); };
 $('nombre').textContent = D.nombre; $('ambiente').textContent = D.ambiente; $('tTot').textContent = fmt(D.duracion);
-{ const ahora = new Date(); $('hora').textContent = ahora.getHours() + ':' + String(ahora.getMinutes()).padStart(2,'0'); }   // reloj del móvil de mentira
 
 function setModo(m) {
   if (m === modo) return;

@@ -138,7 +138,7 @@ for clave, valor in {'audio': list(AUDIOS)[0], 'modo': 'Grabación', 'ruido_ej':
 
 RAPIDAS = {   # nombre: (audio, fuente del ruido, ruido de ejemplo o nivel fijo)
     'Calle con claxon': ('Canción pop · Vibe Ace', 'Grabación', 'Paseo: casa → calle con claxon → casa'),
-    'Calle de noche': ('Canción pop · Vibe Ace', 'Nivel fijo', 50.0),
+    'Calle tranquila': ('Canción pop · Vibe Ace', 'Nivel fijo', 50.0),
     'Película en casa': ('Película · diálogo flojo y música fuerte', 'Nivel fijo', 40.0),
     'Cafetería llena': ('Música clásica · Brahms', 'Grabación', 'Cafetería llena'),
     'Metro': ('Pódcast · solo voz', 'Nivel fijo', 90.0),
@@ -258,7 +258,7 @@ with tab_oir:
           <li><b>Dale al play</b> y cambia entre «Sin sistema» y «Con el sistema» mientras suena: sigue por el mismo segundo.</li>
           <li>Sin sistema el volumen se queda fijo: en la calle la música se pierde entre el ruido.</li>
           <li>Con el sistema, cada medio segundo el motor difuso decide a qué volumen llegar (la rayita) y lo acerca poco a poco, y realza los graves si hay ruido.</li>
-          <li>Prueba «Calle de noche»: hay menos ruido y el volumen baja solo. Y en el «Metro» el mínimo audible lo sube lo justo para que la voz se oiga.</li>
+          <li>Prueba «Calle tranquila»: con menos ruido el volumen baja solo. Y en el «Metro» el mínimo audible lo sube lo justo para que la voz se oiga.</li>
         </ol>''')
         html('<p class="nota">Lo que oyes es el audio mezclado con el ruido. La música se normaliza (como en '
              'Spotify o YouTube) y al 100 % suena a 95 dB, cerca del límite de 100 dB de los reproductores en la UE; '
